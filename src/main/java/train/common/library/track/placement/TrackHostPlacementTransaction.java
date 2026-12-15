@@ -324,6 +324,11 @@ public final class TrackHostPlacementTransaction
 			}
 		}
 		completed = true;
+		for (HostCapture capture : captures.values())
+		{
+			world.notifyBlockChange(capture.x, capture.y, capture.z,
+					world.getBlock(capture.x, capture.y, capture.z));
+		}
 		captures.clear();
 		validatedShapes.clear();
 		parentCoordinates.clear();

@@ -1592,8 +1592,8 @@ public class ItemTCRail extends ItemPart {
 
 			case CORE_11x11_SWITCH_R:
 			{
-				int[] xArray = { 1,1,1,1,1,2,2,2,3,3,4,4,5,5,5,6,6,7,7,8,9};
-				int[] zArray = { 2,3,4,5,6,6,6,7,7,8,8,9,8,9,10,9,10,9,10, 10,10};
+				int[] xArray = { 1,1,1,1,1,2,2,3,3,4,4,5,5,5,6,6,7,7,8,9};
+				int[] zArray = { 2,3,4,5,6,6,7,7,8,8,9,8,9,10,9,10,9,10,10,10};
 
 				if(l == 2)
 				{
@@ -1726,8 +1726,8 @@ public class ItemTCRail extends ItemPart {
 
 			case CORE_11x11_SWITCH_L:
 			{
-				int[] xArray = { 1,1,1,1,1,2,2,2,3,3,4,4,5,5,5,6,6,7,7,8,9};
-				int[] zArray = { 2,3,4,5,6,6,6,7,7,8,8,9,8,9,10,9,10,9,10, 10,10};
+				int[] xArray = { 1,1,1,1,1,2,2,3,3,4,4,5,5,5,6,6,7,7,8,9};
+				int[] zArray = { 2,3,4,5,6,6,7,7,8,8,9,8,9,10,9,10,9,10,10,10};
 
 
 				if(l == 2) {
@@ -5979,8 +5979,10 @@ public class ItemTCRail extends ItemPart {
 		{
 			removed.dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
 		}
+		// Defer neighbor checks until commit attaches host ownership and gag references.
 		boolean placed = world.setBlock(x, y, z, placedBlock, metadata,
-				TrackHostConstants.NOTIFY_NEIGHBORS_AND_CLIENTS);
+				transaction != null && transaction.isActive() ? 2
+						: TrackHostConstants.NOTIFY_NEIGHBORS_AND_CLIENTS);
 		if (transaction != null && transaction.isActive())
 		{
 			if (placed == false)
