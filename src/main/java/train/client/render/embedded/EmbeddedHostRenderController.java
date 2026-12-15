@@ -490,15 +490,18 @@ final class EmbeddedHostRenderController
 			return false;
 		}
 
-		EmbeddedHostRenderState renderState = EmbeddedHostRenderState.begin();
+		EmbeddedHostRenderState renderState = EmbeddedHostRenderState.beginDisplayList();
 		boolean listOpen = false;
 		boolean compiled = false;
 		try
 		{
-			Tessellator tessellator = renderState.getTessellator();
-			RenderBlocks renderer = new RenderBlocks();
 			GL11.glNewList(displayList, GL11.GL_COMPILE);
 			listOpen = true;
+			// Angelica swaps Tessellator.instance at glNewList: open and close the
+			// batch inside that scope, while keeping GL setup outside the list.
+			renderState.startDrawing();
+			Tessellator tessellator = renderState.getTessellator();
+			RenderBlocks renderer = new RenderBlocks();
 			renderEntries(cache, renderState, tessellator, renderer, railTile, 0.0D, 0.0D, 0.0D);
 			renderState.finish();
 			GL11.glEndList();
@@ -512,7 +515,14 @@ final class EmbeddedHostRenderController
 		{
 			if (listOpen)
 			{
-				GL11.glEndList();
+				try
+				{
+					renderState.finish();
+				}
+				finally
+				{
+					GL11.glEndList();
+				}
 			}
 			if (compiled == false)
 			{

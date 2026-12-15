@@ -13,10 +13,8 @@ import org.lwjgl.opengl.GL13;
 import java.nio.FloatBuffer;
 
 /**
- * Owns temporary OpenGL and tessellator state used by embedded-host face emission.
- *
- * <p>Creation snapshots every state value this renderer changes; {@link #restore()} must run from a {@code finally}
- * block. Large meshes are split below Minecraft 1.7.10's tessellator growth threshold without changing face order.</p>
+ * Manages GL state and tessellator batches for embedded-host rendering.
+ * Call {@link #restore()} from a {@code finally} block after rendering.
  */
 @SideOnly(Side.CLIENT)
 public final class EmbeddedHostRenderState
@@ -39,6 +37,7 @@ public final class EmbeddedHostRenderState
 	private final float blue;
 	private final float alpha;
 	private boolean drawing;
+	private Tessellator tessellator;
 	private int quadsInBatch;
 
 	/** Captures the OpenGL state that embedded-host rendering temporarily changes. */
@@ -72,9 +71,7 @@ public final class EmbeddedHostRenderState
 	}
 
 	/**
-	 * Captures and prepares the same GL state as {@link #begin()} without
-	 * opening a Tessellator batch. Use this when replaying already-compiled
-	 * embedded geometry through a display list.
+	 * Prepares GL state for display-list compilation or replay without opening a batch.
 	 *
 	 * @return active display-list render-state owner
 	 */
@@ -102,8 +99,7 @@ public final class EmbeddedHostRenderState
 			GL11.glShadeModel(GL11.GL_SMOOTH);
 			if (startTessellator)
 			{
-				Tessellator.instance.startDrawingQuads();
-				state.drawing = true;
+				state.startDrawing();
 			}
 			started = true;
 			return state;
@@ -118,21 +114,37 @@ public final class EmbeddedHostRenderState
 	}
 
 	/**
-	 * Returns the tessellator owned between {@link #begin()} and {@link #finish()}.
+	 * Returns the retained tessellator; a non-null result does not mean a batch is open.
 	 *
-	 * @return shared Minecraft tessellator
+	 * @return retained tessellator, or {@code null} before the first tessellator lookup
 	 */
 	public Tessellator getTessellator()
 	{
-		return Tessellator.instance;
+		return tessellator;
 	}
 
 	/**
-	 * Reserves one quad in the current Tessellator batch, flushing first when
-	 * the next face would force Minecraft's temporary raw buffer to grow.
+	 * Opens a batch on the current tessellator and retains it through completion.
 	 *
-	 * <p>The texture and GL state owned by this object remain active across the
-	 * flush. Callers must invoke this exactly once before emitting each quad.</p>
+	 * @throws IllegalStateException if this state already owns an unfinished batch,
+	 *         or the selected tessellator is already drawing
+	 */
+	public void startDrawing()
+	{
+		if (drawing)
+		{
+			throw new IllegalStateException("Embedded host batch already open");
+		}
+		// Angelica may replace the shared instance when a display list begins.
+		tessellator = Tessellator.instance;
+		tessellator.startDrawingQuads();
+		drawing = true;
+		quadsInBatch = 0;
+	}
+
+	/**
+	 * Reserves one quad, flushing at the batch limit to avoid buffer growth.
+	 * Call once before emitting each quad.
 	 *
 	 * @throws IllegalStateException when this state does not own an active tessellator batch
 	 */
@@ -145,22 +157,22 @@ public final class EmbeddedHostRenderState
 		if (quadsInBatch >= MAX_QUADS_PER_BATCH)
 		{
 			drawing = false;
-			Tessellator.instance.draw();
-			Tessellator.instance.startDrawingQuads();
+			tessellator.draw();
+			tessellator.startDrawingQuads();
 			drawing = true;
 			quadsInBatch = 0;
 		}
 		quadsInBatch++;
 	}
 
-	/** Draws the owned tessellator batch while leaving captured GL state active. */
+	/** Draws any open batch without restoring GL state. */
 	public void finish()
 	{
 		if (drawing)
 		{
 			try
 			{
-				Tessellator.instance.draw();
+				tessellator.draw();
 			}
 			finally
 			{
@@ -169,14 +181,14 @@ public final class EmbeddedHostRenderState
 		}
 	}
 
-	/** Finishes outstanding geometry and restores every GL state captured by {@link #begin()}. */
+	/** Finishes any open batch, then restores the captured GL state. */
 	public void restore()
 	{
 		if (drawing)
 		{
 			try
 			{
-				Tessellator.instance.draw();
+				tessellator.draw();
 			}
 			finally
 			{
