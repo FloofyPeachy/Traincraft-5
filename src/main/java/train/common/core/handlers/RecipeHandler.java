@@ -105,6 +105,7 @@ public class RecipeHandler extends AbstractRecipeHandler
 
 
 		Item railResource = ConfigHandler.MAKE_MODPACKS_GREAT_AGAIN ? ItemIDs.steel.item : Items.iron_ingot;
+		Item railResource2 = ConfigHandler.MAKE_MODPACKS_GREAT_AGAIN ? ItemIDs.reinforcedPlates.item : ItemIDs.steel.item;
 
 		if (ConfigHandler.MAKE_MODPACKS_GREAT_AGAIN == false)
 		{
@@ -115,7 +116,7 @@ public class RecipeHandler extends AbstractRecipeHandler
 		addDictRecipe(new ItemStack(ItemIDs.partSpike.item, 24), "II ", " I ", " I ", 'I', itemSteel);
 		addDictRecipe(new ItemStack(ItemIDs.partSpike.item, 24), " II", " I ", " I ", 'I', itemSteel);
 
-		//straights regular
+		//straights regular (IRON & MODPACKS GREAT AGAIN RECIPE)
 		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 16),  "G G", "GPG", "G G", 'G', railResource, 'P', new ItemStack(Blocks.planks, 1, 0)); // oak
 		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE2_SmallStraight.item, 16),  "G G", "GPG", "G G", 'G', railResource, 'P', new ItemStack(Blocks.planks, 1, 1)); // Spuce
 		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 16),  "G G", "GPG", "G G", 'G', railResource, 'P', new ItemStack(Blocks.planks, 1, 2)); // birch
@@ -123,12 +124,23 @@ public class RecipeHandler extends AbstractRecipeHandler
 		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 16),  "G G", "GPG", "G G", 'G', railResource, 'P', new ItemStack(Blocks.planks, 1, 4)); // acacia
 		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 16),  "G G", "GPG", "G G", 'G', railResource, 'P', new ItemStack(Blocks.planks, 1, 5)); // dark oak
 
-		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailEmbeddedSmallStraight.item, 16), "I I", "IBI", "I I", 'I', railResource, 'B', ItemIDs.partSpike.item);
+		//straights regular (STEEL, regardless of the config (this recipe makes more per))
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 24),  "G G", "GPG", "G G", 'G', railResource2, 'P', new ItemStack(Blocks.planks, 1, 0)); // oak
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE2_SmallStraight.item, 24),  "G G", "GPG", "G G", 'G', railResource2, 'P', new ItemStack(Blocks.planks, 1, 1)); // Spuce
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 24),  "G G", "GPG", "G G", 'G', railResource2, 'P', new ItemStack(Blocks.planks, 1, 2)); // birch
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 24),  "G G", "GPG", "G G", 'G', railResource2, 'P', new ItemStack(Blocks.planks, 1, 3)); // jungle
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 24),  "G G", "GPG", "G G", 'G', railResource2, 'P', new ItemStack(Blocks.planks, 1, 4)); // acacia
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailSmallStraight.item, 24),  "G G", "GPG", "G G", 'G', railResource2, 'P', new ItemStack(Blocks.planks, 1, 5)); // dark oak
+
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailEmbeddedSmallStraight.item, 16), "I I", "IBI", "I I", 'I', railResource, 'B', ItemIDs.partSpike.item);//iron usually
+		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRailEmbeddedSmallStraight.item, 24), "I I", "IBI", "I I", 'I', railResource2, 'B', ItemIDs.partSpike.item);//steel usually
 
 		for (ItemStack itemStack : concretes)
 		{
 			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_CONCRETE_TYPE1_SmallStraight.item, 16),  "IBI", "IPI", "I I", 'I', railResource, 'B', ItemIDs.partSpike.item, 'P', itemStack);
 			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_CONCRETE_TYPE2_SmallStraight.item, 16),  "IBI", "IPI", "IWI", 'I', railResource, 'B', ItemIDs.partSpike.item, 'P', itemStack, 'W', Items.water_bucket);
+			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_CONCRETE_TYPE1_SmallStraight.item, 24),  "IBI", "IPI", "I I", 'I', railResource2, 'B', ItemIDs.partSpike.item, 'P', itemStack);
+			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_CONCRETE_TYPE2_SmallStraight.item, 24),  "IBI", "IPI", "IWI", 'I', railResource2, 'B', ItemIDs.partSpike.item, 'P', itemStack, 'W', Items.water_bucket);
 		}
 
 		GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_CONCRETE_TYPE2_SmallStraight.item, 1), "   ", " B ", " I ", 'I', Items.water_bucket, 'B', TrackItemIDs.tcRail_CONCRETE_TYPE1_SmallStraight.item);
@@ -136,6 +148,7 @@ public class RecipeHandler extends AbstractRecipeHandler
 		if (CREOSOTE_CONTAINERS.isEmpty())
 		{
 			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE1_SmallStraight.item, 16),  "GCG", "GPG", "G G", 'G', railResource, 'P', Blocks.planks, 'C', ItemIDs.diesel.item);
+			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE1_SmallStraight.item, 24),  "GCG", "GPG", "G G", 'G', railResource2, 'P', Blocks.planks, 'C', ItemIDs.diesel.item);
 			GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE1_SmallStraight.item, 1),  " G ", " P ", "   ", 'G', ItemIDs.diesel.item, 'P', TrackItemIDs.tcRailSmallStraight.item);
 		}
 		else
@@ -143,6 +156,7 @@ public class RecipeHandler extends AbstractRecipeHandler
 			for (ItemStack creoStack : CREOSOTE_CONTAINERS)
 			{
 				GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE1_SmallStraight.item, 16),  "GCG", "GPG", "G G", 'G', railResource, 'P', Blocks.planks, 'C', creoStack);
+				GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE1_SmallStraight.item, 24),  "GCG", "GPG", "G G", 'G', railResource2, 'P', Blocks.planks, 'C', creoStack);
 				GameRegistry.addRecipe(new ItemStack(TrackItemIDs.tcRail_WOOD_TYPE1_SmallStraight.item, 1),  " G ", " P ", "   ", 'G', creoStack, 'P', TrackItemIDs.tcRailSmallStraight.item);
 			}
 		}
