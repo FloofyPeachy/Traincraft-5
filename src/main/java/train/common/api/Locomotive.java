@@ -736,8 +736,8 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
         }
     }
 
-    public Float getCustomSpeedGUI() {
-        return (this.dataWatcher.getWatchableObjectFloat(15));
+    public String getCustomSpeedGUI() {
+        return String.valueOf(Math.round(this.dataWatcher.getWatchableObjectFloat(15)));
     }
 
     public String getDestinationGUI() {

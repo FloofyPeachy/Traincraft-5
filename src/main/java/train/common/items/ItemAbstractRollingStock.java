@@ -162,7 +162,7 @@ public abstract class ItemAbstractRollingStock extends ItemMinecart implements I
         }
 
         if (itemCacheData.maxSpeed > 0) {
-            flavorList.add("\u00a77" + translate("menu.item.speed") + ": " + itemCacheData.maxSpeed + " km/h");
+            flavorList.add("\u00a77" + translate("menu.item.speed") + ": " + Math.round(itemCacheData.maxSpeed) + " km/h");
         }
         if (getCargoCapacity() > 0) {
             flavorList.add("\u00a77" + translate("menu.item.slots") + ": " + getCargoCapacity());

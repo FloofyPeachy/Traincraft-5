@@ -89,7 +89,6 @@ public class HUDloco extends GuiScreen {
 	}
 
 	private void renderText(Locomotive loco) {
-		double speed = loco.getSpeed();
 
 		int h;
 		if (loco instanceof AbstractBoilerLocomotive) {
@@ -101,7 +100,7 @@ public class HUDloco extends GuiScreen {
 		GL11.glEnable(3042 /* GL_BLEND */);
 		GL11.glEnable(32826);
 		fontRendererObj.drawStringWithShadow("Speed:", 106, windowHeight + 7 + (h), 0xFFFFFF);
-		fontRendererObj.drawStringWithShadow("  " + speed, 106,
+		fontRendererObj.drawStringWithShadow("  " + (int)loco.getSpeed(), 111,
 				windowHeight + 18 + (h), 0xFFFFFF);
 		fontRendererObj.drawStringWithShadow(" Km/h", 106, windowHeight + 29 + (h), 0xFFFFFF);
 
